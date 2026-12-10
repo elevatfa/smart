@@ -1,0 +1,23 @@
+{
+  "name": "knull-whatsapp-selfbot",
+  "version": "1.0.0",
+  "description": "KNULL WhatsApp Bot",
+  "main": "whp(2).js",
+  "scripts": {
+    "start": "node \"whp(2).js\""
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^6.7.18",
+    "axios": "^1.7.9",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "sharp": "^0.33.5"
+  }
+}

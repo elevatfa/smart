@@ -1,0 +1,12 @@
+{
+  "name": "swag-videostream",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js helper for SWAG screenshare/camera (@dank074 video streamer)",
+  "main": "videostream.mjs",
+  "dependencies": {
+    "@dank074/discord-video-stream": "latest",
+    "discord.js-selfbot-v13": "latest",
+    "axios": "latest"
+  }
+}

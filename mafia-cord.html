@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafia Cord</title>
+<style>
+:root{
+  --bg0:#07080a; --bg1:#101216; --bg2:#1a1d22;
+  --panel:#191c21; --panel2:#22262c; --panel3:#2a2f36;
+  --line:#33383f; --line2:#3f454e;
+  --txt:#d7dae0; --dim:#8a909b; --dark:#5c626c;
+  --accent:#c1122f; --accent2:#e5383b;
+  --ok:#3fb950; --err:#f85149; --warn:#d29922;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(155deg,var(--bg0) 0%,var(--bg1) 45%,var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--txt);
+  padding:26px 18px 60px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px;margin:0 auto}
+header{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:18px 22px;margin-bottom:22px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+header h1{
+  font-size:26px;letter-spacing:6px;font-weight:800;
+  background:linear-gradient(180deg,#f2f3f5,#9aa1ab 60%,#6b727c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-transform:uppercase;
+}
+header h1 b{color:var(--accent);-webkit-text-fill-color:var(--accent)}
+#connDot{width:12px;height:12px;border-radius:50%;background:var(--err);box-shadow:0 0 10px var(--err)}
+#connDot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+#connText{font-size:13px;color:var(--dim)}
+#meInfo{margin-left:auto;font-size:13px;color:var(--dim)}
+#meInfo b{color:var(--txt)}
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:16px;
+  padding:20px;margin-bottom:20px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.card h2{
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);
+  margin-bottom:16px;display:flex;align-items:center;gap:10px;
+}
+.card h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.field{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+input[type=text],input[type=password],input[type=number],select{
+  width:100%;padding:11px 13px;border-radius:10px;
+  background:#0c0e11;border:1px solid var(--line);color:var(--txt);
+  font-size:14px;outline:none;transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus{border-color:var(--line2);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+select option{background:var(--panel2)}
+input[type=file]{display:none}
+.btn{
+  padding:11px 20px;border-radius:10px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,var(--panel3),var(--panel2));
+  color:var(--txt);font-size:13px;font-weight:600;letter-spacing:.5px;
+  cursor:pointer;transition:filter .15s, transform .05s;
+  box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:translateY(1px)}
+.btn.red{
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  border-color:#8f0f26;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.btn.green{background:linear-gradient(180deg,#2ea043,#238636);border-color:#1c6e2c;color:#fff}
+.btn.small{padding:7px 13px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:12px;color:var(--dim);min-height:16px;margin-top:8px}
+.status.err{color:var(--err)}
+.status.ok{color:var(--ok)}
+.np-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:8px;
+  background:#101317;border:1px solid var(--line);border-radius:10px;font-size:13px;
+}
+.np-item .nm{color:var(--txt);font-weight:600}
+.np-item .inf{color:var(--dim);margin-left:auto;font-size:12px}
+.task{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:9px;
+  background:#101317;border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;font-size:13px;
+}
+.task .tt{font-weight:700}
+.task .inf{color:var(--dim);margin-left:auto;font-size:12px}
+.task .cnt{color:var(--ok);font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--dark);margin-top:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px}
+.chip.ok{background:rgba(63,185,80,.14);color:var(--ok)}
+.chip.err{background:rgba(248,81,73,.14);color:var(--err)}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Mafia <b>Cord</b></h1>
+  <span id="connDot"></span><span id="connText">deconectat</span>
+  <span id="meInfo"></span>
+</header>
+
+<!-- ============ CONECTARE ============ -->
+<section class="card">
+  <h2>Conectare</h2>
+  <div class="row">
+    <div class="field" style="flex:3">
+      <label>Token cont</label>
+      <input type="password" id="token" placeholder="Tokenul contului de Discord" autocomplete="off">
+    </div>
+    <div class="field" style="flex:2">
+      <label>Proxy CORS (obligatoriu pentru REST)</label>
+      <input type="text" id="proxy" value="https://corsproxy.io/?url=" spellcheck="false">
+    </div>
+  </div>
+  <div class="row" style="margin-bottom:0">
+    <button class="btn red" id="btnConnect">Conectează</button>
+    <button class="btn" id="btnDisconnect" disabled>Deconectează</button>
+  </div>
+  <div class="hint">Gateway-ul (websocket) merge direct din browser. Requesturile REST trec prin proxy-ul CORS de mai sus — tokenul trece prin acel proxy, deci folosește un proxy al tău dacă ai.</div>
+  <div class="status" id="connStatus"></div>
+</section>
+
+<!-- ============ NOTEPADS ============ -->
+<section class="card">
+  <h2>Notepads (import .txt)</h2>
+  <div class="row">
+    <label class="btn" for="npFile">Importă fișiere .txt</label>
+    <input type="file" id="npFile" accept=".txt" multiple>
+    <button class="btn small" id="btnClearNp" style="margin-left:auto">Golește tot</button>
+  </div>
+  <div id="npList"></div>
+  <div class="hint">Se salvează automat în browser (localStorage). Max 500 linii / notepad, 1900 caractere / linie.</div>
+</section>
+
+<!-- ============ AUTOBEEF ============ -->
+<section class="card">
+  <h2>Autobeef (server / group / DM)</h2>
+  <div class="row">
+    <div class="field"><label>Channel ID</label><input type="text" id="beefCh" placeholder="123456789012345678"></div>
+    <div class="field"><label>User ID țintă (opțional, pentru mențiune)</label><input type="text" id="beefTarget" placeholder="lasi gol = fara mention"></div>
+    <div class="field"><label>Notepad</label><select id="beefNp"></select></div>
+    <div class="field" style="max-width:130px"><label>Delay (sec)</label><input type="number" id="beefDelay" value="3" min="0.5" max="120" step="0.5"></div>
+  </div>
+  <button class="btn green" id="btnBeef">Start beef</button>
+  <div class="status" id="beefStatus"></div>
+</section>
+
+<!-- ============ RENAME GC ============ -->
+<section class="card">
+  <h2>Rename GC (grup)</h2>
+  <div class="row">
+    <div class="field"><label>Group ID</label><input type="text" id="rnCh" placeholder="123456789012345678"></div>
+    <div class="field"><label>Notepad</label><select id="rnNp"></select></div>
+    <div class="field" style="max-width:130px"><label>Delay (sec)</label><input type="number" id="rnDelay" value="10" min="2" max="3600" step="1"></div>
+  </div>
+  <button class="btn green" id="btnRn">Start rename</button>
+  <div class="status" id="rnStatus"></div>
+</section>
+
+<!-- ============ AUTO REPLY ============ -->
+<section class="card">
+  <h2>Auto reply (răspunde la userul țintă)</h2>
+  <div class="row">
+    <div class="field"><label>Channel ID</label><input type="text" id="rpCh" placeholder="123456789012345678"></div>
+    <div class="field"><label>User ID țintă</label><input type="text" id="rpUser" placeholder="123456789012345678"></div>
+    <div class="field"><label>Notepad</label><select id="rpNp"></select></div>
+    <div class="field" style="max-width:130px"><label>Delay (sec)</label><input type="number" id="rpDelay" value="2" min="0.5" max="120" step="0.5"></div>
+  </div>
+  <button class="btn green" id="btnRp">Start reply</button>
+  <div class="status" id="rpStatus"></div>
+</section>
+
+<!-- ============ TASKURI ============ -->
+<section class="card">
+  <h2>Taskuri active <span class="chip err" id="taskCount">0</span></h2>
+  <div id="tasks"><div class="hint">Niciun task activ. Fiecare task rulează independent — poți porni beef + rename + reply în același timp.</div></div>
+  <hr>
+  <button class="btn red" id="btnStopAll">Stop all</button>
+</section>
+
+</div>
+
+<script>
+"use strict";
+
+/* =================== STATE =================== */
+let TOKEN = null;
+let ws = null, hbTimer = null, sessionId = null, seq = null;
+let connected = false;
+let tasks = [];
+let taskId = 0;
+let selfId = null;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ID_RE = /^\d{15,25}$/;
+
+function setStatus(el, msg, cls) {
+  el.textContent = msg || "";
+  el.className = "status" + (cls ? " " + cls : "");
+}
+
+/* =================== REST (prin proxy CORS) =================== */
+function proxyUrl(url) {
+  const p = $("proxy").value.trim();
+  return p ? p + encodeURIComponent(url) : url;
+}
+
+async function api(method, path, body, _retried) {
+  if (!TOKEN) throw new Error("Nu ești conectat.");
+  const res = await fetch(proxyUrl("https://discord.com/api/v9" + path), {
+    method: method,
+    headers: { "Content-Type": "application/json", "Authorization": TOKEN },
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 429) {
+    let wait = 2000;
+    try { wait = (await res.json()).retry_after * 1000 + 250; } catch (e) {}
+    await sleep(wait);
+    return api(method, path, body, true);
+  }
+  if (res.status >= 400) {
+    let msg = "HTTP " + res.status;
+    try { const j = await res.json(); msg += " — " + (j.message || JSON.stringify(j)).slice(0, 140); } catch (e) {}
+    throw new Error(msg);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+/* =================== GATEWAY =================== */
+function connect(token) {
+  TOKEN = token;
+  setStatus($("connStatus"), "Se conectează la gateway...", "");
+  try { if (ws) ws.close(); } catch (e) {}
+  ws = new WebSocket("wss://gateway.discord.gg/?v=10&encoding=json");
+
+  ws.onmessage = ev => { let p; try { p = JSON.parse(ev.data); } catch (e) { return; } onPayload(p); };
+  ws.onopen = () => {};
+  ws.onerror = () => {};
+  ws.onclose = () => {
+    connected = false;
+    updateConnUI();
+    if (TOKEN) { setStatus($("connStatus"), "Conexiune închisă. Reconectez în 3s...", "err"); setTimeout(() => { if (TOKEN) connect(TOKEN); }, 3000); }
+  };
+}
+
+function sendOp(op, d) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ op: op, d: d })); }
+
+function identify() {
+  sendOp(2, {
+    token: TOKEN,
+    capabilities: 30717,
+    properties: { os: "Windows", browser: "Chrome", device: "", browser_version: "131.0.0.0", os_version: "10" },
+    presence: { status: "online", since: 0, activities: [], afk: false },
+    compress: false,
+    client_state: { guild_versions: {} }
+  });
+}
+
+function heartbeatLoop(interval) {
+  clearTimeout(hbTimer);
+  const beat = () => {
+    if (ws && ws.readyState === 1) sendOp(1, seq);
+    hbTimer = setTimeout(beat, interval);
+  };
+  hbTimer = setTimeout(beat, interval * Math.random());
+}
+
+function onPayload(p) {
+  if (p.s !== null && p.s !== undefined) seq = p.s;
+  if (p.op === 10) {
+    heartbeatLoop(p.d.heartbeat_interval);
+    identify();
+  } else if (p.op === 0 && p.t === "READY") {
+    sessionId = p.d.session_id;
+    selfId = p.d.user ? p.d.user.id : null;
+    connected = true;
+    updateConnUI();
+    const u = p.d.user || {};
+    $("meInfo").innerHTML = "cont: <b>" + escapeHtml(u.username || "?") + "</b> <span class='chip ok'>online</span>";
+    setStatus($("connStatus"), "Conectat. Gateway live.", "ok");
+  } else if (p.op === 0 && p.t === "MESSAGE_CREATE") {
+    handleIncomingMessage(p.d);
+  } else if (p.op === 7) {
+    try { ws.close(); } catch (e) {}
+  } else if (p.op === 9) {
+    identify();
+  }
+}
+
+function updateConnUI() {
+  $("connDot").className = connected ? "on" : "";
+  $("connText").textContent = connected ? "conectat" : "deconectat";
+  $("btnConnect").disabled = connected;
+  $("btnDisconnect").disabled = !TOKEN;
+}
+
+function disconnect() {
+  TOKEN = null;
+  clearTimeout(hbTimer);
+  try { if (ws) ws.close(); } catch (e) {}
+  ws = null;
+  connected = false;
+  $("meInfo").textContent = "";
+  updateConnUI();
+  setStatus($("connStatus"), "Deconectat.", "");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* =================== NOTEPADS =================== */
+function loadNps() { try { return JSON.parse(localStorage.getItem("mc_np") || "{}"); } catch (e) { return {}; } }
+function saveNps(n) { localStorage.setItem("mc_np", JSON.stringify(n)); renderNps(); }
+
+function renderNps() {
+  const nps = loadNps();
+  const names = Object.keys(nps);
+  let html = "";
+  for (const name of names) {
+    html += '<div class="np-item"><span class="nm">' + escapeHtml(name) + '</span>' +
+            '<span class="inf">' + nps[name].length + ' linii</span>' +
+            '<button class="btn small" data-del="' + escapeHtml(name) + '">Șterge</button></div>';
+  }
+  $("npList").innerHTML = html || '<div class="hint">Niciun notepad importat.</div>';
+  const opts = names.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>").join("");
+  for (const sel of ["beefNp", "rnNp", "rpNp"]) $(sel).innerHTML = opts || '<option value="">— importă un .txt —</option>';
+  $("npList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const n = loadNps(); delete n[b.dataset.del]; saveNps(n);
+  });
+}
+
+$("npFile").addEventListener("change", async ev => {
+  const files = Array.from(ev.target.files || []);
+  if (!files.length) return;
+  const nps = loadNps();
+  for (const f of files) {
+    const text = await f.text();
+    let lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.slice(0, 1900)).slice(0, 500);
+    if (lines.length) nps[f.name] = lines;
+  }
+  saveNps(nps);
+  ev.target.value = "";
+});
+
+$("btnClearNp").onclick = () => { if (confirm("Ștergi toate notepads-urile?")) saveNps({}); };
+
+/* =================== TASK ENGINE =================== */
+function addTask(type, label, extra) {
+  const t = Object.assign({
+    id: ++taskId, type: type, label: label,
+    running: true, sent: 0, failed: 0, timer: null, startedAt: Date.now(), idx: 0
+  }, extra || {});
+  tasks.push(t);
+  renderTasks();
+  return t;
+}
+
+function stopTask(t, reason) {
+  t.running = false;
+  clearTimeout(t.timer);
+  tasks = tasks.filter(x => x !== t);
+  renderTasks();
+}
+
+function renderTasks() {
+  $("taskCount").textContent = tasks.length;
+  if (!tasks.length) {
+    $("tasks").innerHTML = '<div class="hint">Niciun task activ. Fiecare task rulează independent — poți porni beef + rename + reply în același timp.</div>';
+    return;
+  }
+  let html = "";
+  for (const t of tasks) {
+    html += '<div class="task"><span class="tt">' + escapeHtml(t.label) + '</span>' +
+            '<span class="inf">trimise <span class="cnt">' + t.sent + '</span> · eșecuri ' + t.failed + "</span>" +
+            '<button class="btn small" data-stop="' + t.id + '">Stop</button></div>';
+  }
+  $("tasks").innerHTML = html;
+  $("tasks").querySelectorAll("[data-stop]").forEach(b => b.onclick = () => {
+    const t = tasks.find(x => x.id === +b.dataset.stop);
+    if (t) stopTask(t);
+  });
+}
+
+/* Loop cu delay PRECIS: următorul tick e calculat din timpul de start, nu din
+   durata execuției — fără drift acumulat. */
+function startPreciseLoop(t, delayMs, step) {
+  const tick = async () => {
+    if (!t.running) return;
+    try { await step(t); t.sent++; }
+    catch (e) { t.failed++; console.warn("[task]", t.label, e.message); }
+    t.idx++;
+    renderTasks();
+    const nextAt = t.startedAt + t.idx * delayMs;
+    t.timer = setTimeout(tick, Math.max(20, nextAt - Date.now()));
+  };
+  t.timer = setTimeout(tick, 50);
+}
+
+function nextLine(t, lines) { const l = lines[t.idx % lines.length]; return l; }
+
+/* =================== AUTOBEEF =================== */
+$("btnBeef").onclick = () => {
+  const ch = $("beefCh").value.trim();
+  const target = $("beefTarget").value.trim();
+  const npName = $("beefNp").value;
+  const delay = Math.min(120, Math.max(0.5, parseFloat($("beefDelay").value) || 3));
+  const nps = loadNps();
+  if (!connected) return setStatus($("beefStatus"), "Conectează-te mai întâi.", "err");
+  if (!ID_RE.test(ch)) return setStatus($("beefStatus"), "Channel ID invalid (15-25 cifre).", "err");
+  if (target && !ID_RE.test(target)) return setStatus($("beefStatus"), "User ID țintă invalid.", "err");
+  if (!npName || !nps[npName]) return setStatus($("beefStatus"), "Alege un notepad.", "err");
+  const lines = nps[npName];
+  const t = addTask("beef", "beef → " + ch + (target ? " @ " + target : ""), { channel: ch, lines: lines });
+  setStatus($("beefStatus"), "Beef pornit în " + ch + " | delay " + delay + "s | " + lines.length + " linii", "ok");
+  startPreciseLoop(t, delay * 1000, async task => {
+    const line = nextLine(task, lines);
+    const content = target ? "<@" + target + "> " + line : line;
+    await api("POST", "/channels/" + ch + "/messages", { content: content.slice(0, 1990) });
+  });
+};
+
+/* =================== RENAME GC =================== */
+$("btnRn").onclick = () => {
+  const gid = $("rnCh").value.trim();
+  const npName = $("rnNp").value;
+  const delay = Math.min(3600, Math.max(2, parseFloat($("rnDelay").value) || 10));
+  const nps = loadNps();
+  if (!connected) return setStatus($("rnStatus"), "Conectează-te mai întâi.", "err");
+  if (!ID_RE.test(gid)) return setStatus($("rnStatus"), "Group ID invalid (15-25 cifre).", "err");
+  if (!npName || !nps[npName]) return setStatus($("rnStatus"), "Alege un notepad.", "err");
+  const lines = nps[npName];
+  const t = addTask("rename", "rename → " + gid, { channel: gid, lines: lines });
+  setStatus($("rnStatus"), "Rename pornit pe grupul " + gid + " | delay " + delay + "s", "ok");
+  startPreciseLoop(t, delay * 1000, async task => {
+    const name = nextLine(task, lines).slice(0, 100);
+    await api("PATCH", "/channels/" + gid, { name: name });
+  });
+};
+
+/* =================== AUTO REPLY =================== */
+$("btnRp").onclick = () => {
+  const ch = $("rpCh").value.trim();
+  const user = $("rpUser").value.trim();
+  const npName = $("rpNp").value;
+  const delay = Math.min(120, Math.max(0.5, parseFloat($("rpDelay").value) || 2));
+  const nps = loadNps();
+  if (!connected) return setStatus($("rpStatus"), "Conectează-te mai întâi (reply folosește gateway-ul).", "err");
+  if (!ID_RE.test(ch)) return setStatus($("rpStatus"), "Channel ID invalid.", "err");
+  if (!ID_RE.test(user)) return setStatus($("rpStatus"), "User ID țintă invalid.", "err");
+  if (!npName || !nps[npName]) return setStatus($("rpStatus"), "Alege un notepad.", "err");
+  const lines = nps[npName];
+  const t = addTask("reply", "reply → " + ch + " @ " + user, {
+    channel: ch, user: user, lines: lines, gapMs: delay * 1000, lastHit: 0, busy: false
+  });
+  setStatus($("rpStatus"), "Reply activ în " + ch + " pe userul " + user + " | delay " + delay + "s", "ok");
+};
+
+async function handleIncomingMessage(msg) {
+  for (const t of tasks) {
+    if (t.type !== "reply") continue;
+    if (!t.running || t.busy) continue;
+    if (String(msg.channel_id) !== t.channel) continue;
+    if (!msg.author || String(msg.author.id) !== t.user) continue;
+    const now = Date.now();
+    if (now - t.lastHit < t.gapMs) { t.lastHit = now; continue; }
+    t.lastHit = now;
+    t.busy = true;
+    try {
+      const line = t.lines[t.sent % t.lines.length];
+      const ref = { message_id: msg.id, channel_id: msg.channel_id };
+      if (msg.guild_id) ref.guild_id = msg.guild_id;
+      await api("POST", "/channels/" + t.channel + "/messages", {
+        content: line.slice(0, 1900),
+        message_reference: ref,
+        allowed_mentions: { parse: [], users: [], roles: [], replied_user: false }
+      });
+      t.sent++;
+    } catch (e) { t.failed++; }
+    finally { t.busy = false; renderTasks(); }
+  }
+}
+
+/* =================== STOP ALL / CONNECT UI =================== */
+$("btnStopAll").onclick = () => { tasks.slice().forEach(t => stopTask(t)); };
+
+$("btnConnect").onclick = () => {
+  const token = $("token").value.trim();
+  if (!token) return setStatus($("connStatus"), "Pune tokenul contului.", "err");
+  localStorage.setItem("mc_proxy", $("proxy").value.trim());
+  connect(token);
+};
+
+$("btnDisconnect").onclick = () => { disconnect(); setStatus($("connStatus"), "Deconectat manual.", ""); };
+
+window.addEventListener("load", () => {
+  const p = localStorage.getItem("mc_proxy");
+  if (p) $("proxy").value = p;
+  renderNps();
+  updateConnUI();
+});
+</script>
+</body>
+</html>
